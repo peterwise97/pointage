@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ht"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pwentaj Lè Travay</title>
+<meta name="claude:search" content="Yon paj pou note lè travay chak jou. Ou antre lè kòmanse ak lè fini, li kalkile total pou semèn ak mwa. Pointage des heures, timesheet.">
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#18211d;--mute:#5d6b64;--line:#d9ded9;--acc:#0f6b4f;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111614;--card:#1a211e;--ink:#e9efec;--mute:#9cac a4;--mute:#9caca4;--line:#2e3833;--acc:#4cc39a;--on:#06251b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111614;--card:#1a211e;--ink:#e9efec;--mute:#9caca4;--line:#2e3833;--acc:#4cc39a;--on:#06251b}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}h1{font-size:22px}h2{font-size:16px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+input,textarea{width:100%;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.main{width:100%;background:var(--acc);color:var(--on);border:0;font-weight:600}
+.big{font-size:24px;font-weight:700;color:var(--acc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+small{color:var(--mute)}
+[hidden]{display:none!important}main{padding-bottom:90px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{border:0;border-radius:0;padding:16px 2px;font-size:12px;color:var(--mute)}nav button.on{color:var(--acc);font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--acc)}.day{display:grid;grid-template-columns:52px 1fr 56px;gap:8px;align-items:center;padding:5px 0;font-size:13px}
+</style></head><body><main>
+<h1>Pwentaj Lè Travay</h1>
+<div class="card" id="login"><label>Imèl<input type="email" id="mail" autocomplete="username"></label><label>Modpas<input type="password" id="pw" autocomplete="current-password"></label><button class="main" id="in">Konekte</button><p id="lm" role="status"></p></div>
+<div id="app" hidden>
+<p id="msg" role="status">Ap chaje done yo...</p>
+<section id="t-dash">
+<div class="two"><div class="card"><small>Jodi a</small><div class="big" id="td">...</div></div><div class="card"><small>Semèn sa a</small><div class="big" id="w">...</div></div><div class="card"><small>Mwa sa a</small><div class="big" id="m">...</div></div><div class="card"><small>Jou travay mwa sa a</small><div class="big" id="days">...</div></div></div>
+<h2>7 dènye jou yo</h2><div class="card" id="chart"></div>
+</section>
+<section id="t-add" hidden><h2>Nouvo pwentaj</h2><div class="card">
+<label>Dat<input type="date" id="d"></label>
+<div class="two"><label>Lè kòmanse<input type="time" id="s"></label><label>Lè fini<input type="time" id="e"></label></div>
+<label>Nòt (si ou vle)<input id="n" maxlength="200"></label>
+<button class="main" id="save" disabled>Anrejistre</button></div></section>
+<section id="t-hist" hidden><h2>Istorik</h2><div id="list"></div></section>
+<section id="t-rep" hidden><h2>Total pa semèn</h2><div id="weeks"></div><h2>Total pa mwa</h2><div id="months"></div></section>
+<section id="t-set" hidden><h2>Paramèt</h2><div class="card"><label>Pri pa èdtan<input type="number" id="rate" min="0" step="0.01" inputmode="decimal"></label></div>
+<h2>Sovgad</h2><button id="exp">Montre kopi CSV</button><textarea id="csv" rows="6" hidden readonly></textarea>
+<h2>Kont</h2><button id="out">Dekonekte</button></section>
+<nav><button data-t="dash" class="on">Dashboard</button><button data-t="add">Pwente</button><button data-t="hist">Istorik</button><button data-t="rep">Rapò</button><button data-t="set">Paramèt</button></nav>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=i=>document.getElementById(i),p=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+const fmt=m=>Math.floor(m/60)+"h"+p(m%60);
+const monday=s=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+const mins=(a,b)=>{const t=x=>+x.slice(0,2)*60+ +x.slice(3);return (t(b)-t(a)+1440)%1440};
+const say=t=>$("msg").textContent=t;
+let col=null,rows=[],rate=0;
+const money=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pay=r=>mins(r.start,r.end)*(r.rate||rate)/60;
+const both=t=>fmt(t?t.m:0)+"  =  "+money(t?t.g:0);
+const add=(o,k,r)=>{const t=o[k]||(o[k]={m:0,g:0});t.m+=mins(r.start,r.end);t.g+=pay(r)};
+const today=()=>$("d").value=iso(new Date());today();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("s").value&&!$("e").value)today()});
+function el(tag,text){const x=document.createElement(tag);x.textContent=text;return x}
+function line(box,a,b,extra){const r=el("div","");r.className="row";r.append(el("span",a),el("strong",b));if(extra)r.append(extra);box.append(r)}
+function render(){
+ const now=iso(new Date()),W={},M={};
+ rows.forEach(r=>{add(W,monday(r.date),r);add(M,r.date.slice(0,7),r)});
+ $("w").textContent=both(W[monday(now)]);$("m").textContent=both(M[now.slice(0,7)]);
+ const D={};rows.forEach(r=>D[r.date]=(D[r.date]||0)+mins(r.start,r.end));
+ $("td").textContent=fmt(D[now]||0);$("days").textContent=Object.keys(D).filter(k=>k.startsWith(now.slice(0,7))).length;
+ const last=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);return iso(x)}),top=Math.max(1,...last.map(k=>D[k]||0));
+ $("chart").replaceChildren(...last.map(k=>{const row=el("div",""),bar=el("div","");row.className="day";bar.className="bar";bar.style.width=(D[k]||0)/top*100+"%";row.append(el("span",k.slice(8)+"/"+k.slice(5,7)),bar,el("span",fmt(D[k]||0)));return row}));
+ $("list").replaceChildren();$("weeks").replaceChildren();$("months").replaceChildren();
+ rows.slice(0,62).forEach(r=>{const b=el("button","Efase");let sure=false;
+  b.onclick=async()=>{if(!sure){sure=true;b.textContent="Konfime?";return}
+   try{await col.doc(r.id).delete();say("Liy lan efase.")}catch(x){say("Mwen pa rive efase li. Eseye ankò.")}};
+  line($("list"),r.date+"  "+r.start+" a "+r.end+(r.note?"  "+r.note:""),fmt(mins(r.start,r.end))+"  =  "+money(pay(r)),b)});
+ Object.keys(W).sort().reverse().forEach(k=>line($("weeks"),"Semèn "+k,both(W[k])));
+ Object.keys(M).sort().reverse().forEach(k=>line($("months"),k,both(M[k])));
+}
+const sb=supabase.createClient("https://vdlmvlsrxtpedfbzitfh.supabase.co","sb_publishable_jFSwymjH5GNyYikF9Ah5eA_5aPpUema");
+async function load(){
+ const a=await sb.from("lè").select("*").order("date",{ascending:false}).order("start",{ascending:false}).limit(1000);
+ const c=await sb.from("conf").select("rate").maybeSingle();
+ if(a.error||c.error){say("Mwen pa rive chaje done yo.");return}
+ rows=a.data;rate=+(c.data?.rate||0);$("rate").value=rate||"";render();$("save").disabled=false;say("Pare.")}
+col={doc:id=>({delete:async()=>{const r=await sb.from("lè").delete().eq("id",id);if(r.error)throw r.error;await load()}})};
+$("save").onclick=async()=>{
+ const date=$("d").value,start=$("s").value,end=$("e").value;
+ if(!date||!start||!end||start===end){say("Mete dat, lè kòmanse ak lè fini.");return}
+ $("save").disabled=true;
+ const r=await sb.from("lè").insert({date,start,end,note:$("n").value,rate});
+ if(r.error){say("Li pa anrejistre. Eseye ankò.");$("save").disabled=false;return}
+ $("s").value=$("e").value=$("n").value="";today();await load();say("Anrejistre.")};
+$("rate").onchange=async()=>{rate=+$("rate").value||0;render();const r=await sb.from("conf").upsert({user_id:(await sb.auth.getUser()).data.user.id,rate});say(r.error?"Pri a pa anrejistre.":"Pri a anrejistre.")};
+$("exp").onclick=()=>{const c=$("csv");c.hidden=false;c.value="dat,komanse,fini,minit,pri,lajan,not\n"+rows.map(r=>[r.date,r.start,r.end,mins(r.start,r.end),r.rate||rate,pay(r).toFixed(2),'"'+(r.note||"").replace(/"/g,'""')+'"'].join()).join("\n");c.select()};
+function show(on){$("login").hidden=on;$("app").hidden=!on;if(on)load()}
+$("in").onclick=async()=>{const r=await sb.auth.signInWithPassword({email:$("mail").value,password:$("pw").value});if(r.error)$("lm").textContent="Imèl oswa modpas la pa bon.";else show(true)};
+$("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+sb.auth.getSession().then(r=>show(!!r.data.session));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="t-"+b.dataset.t);scrollTo(0,0)});
+</script></body></html>

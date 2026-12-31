@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pointage</title>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#18211d;--mute:#5d6b64;--line:#d9ded9;--acc:#0f6b4f;--on:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111614;--card:#1a211e;--ink:#e9efec;--mute:#9caca4;--line:#2e3833;--acc:#4cc39a;--on:#06251b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+main{max-width:520px;margin:auto;padding:16px 16px 100px}h1{font-size:22px}h2{font-size:16px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+input,select,textarea{display:block;width:100%;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}small{color:var(--mute);display:block}
+button{font:inherit;padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.main{width:100%;background:var(--acc);color:var(--on);border:0;font-weight:600;margin-bottom:8px}
+.big{font-size:22px;font-weight:700;color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.day{display:grid;grid-template-columns:48px 1fr 52px;gap:8px;align-items:center;font-size:13px;padding:4px 0}.bar{height:10px;border-radius:5px;background:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;padding:16px 1px;font-size:11px;color:var(--mute)}nav button.on{color:var(--acc);font-weight:700}
+</style></head><body><main>
+<h1 data-i="title"></h1>
+<label><select id="lang"><option value="fr">Français</option><option value="en">English</option></select></label>
+<div class="card" id="login"><label><span data-i="mail"></span><input type="email" id="mail" autocomplete="username"></label><label><span data-i="pw"></span><input type="password" id="pw" autocomplete="current-password"></label><button class="main" id="in" data-i="signin"></button><p id="lm" role="status"></p></div>
+<div id="app" hidden><p id="msg" role="status"></p>
+<section id="t-dash"><div class="two">
+<div class="card"><small data-i="today"></small><div class="big" id="td"></div></div>
+<div class="card"><small data-i="days"></small><div class="big" id="days"></div></div>
+<div class="card"><small data-i="week"></small><div class="big" id="wh"></div><div id="wp"></div></div>
+<div class="card"><small data-i="month"></small><div class="big" id="mh"></div><div id="mp"></div></div></div>
+<div class="card"><small data-i="due"></small><div class="big" id="due"></div></div>
+<div class="card" id="conv"><small data-i="conv"></small><div id="cw"></div><div id="cm"></div></div>
+<h2 data-i="last7"></h2><div class="card" id="chart"></div></section>
+<section id="t-add" hidden><button class="main" id="clock"></button><div class="card">
+<label>Date<input type="date" id="d"></label>
+<div class="two"><label><span data-i="start"></span><input type="time" id="s"></label><label><span data-i="end"></span><input type="time" id="e"></label></div>
+<label>Note<input id="n" maxlength="200"></label>
+<button class="main" id="save" data-i="save"></button><button id="cancel" data-i="cancel" hidden></button></div></section>
+<section id="t-hist" hidden><div id="list"></div></section>
+<section id="t-pay" hidden><div class="card"><small data-i="earned"></small><div id="earned"></div><small data-i="paid"></small><div id="paid"></div><small data-i="due"></small><div class="big" id="due2"></div></div>
+<div class="card"><label>Date<input type="date" id="pd"></label><label><span data-i="amount"></span><input type="number" id="pa" min="0" step="0.01" inputmode="decimal"></label><label><span data-i="cur"></span><select id="pc"><option>HTG</option><option>USD</option></select></label><label>Note<input id="pn" maxlength="200"></label><button class="main" id="ps" data-i="addpay"></button></div><div id="plist"></div></section>
+<section id="t-rep" hidden><h2 data-i="byweek"></h2><div id="weeks"></div><h2 data-i="bymonth"></h2><div id="months"></div></section>
+<section id="t-set" hidden><div class="card">
+<label><span data-i="cur"></span><select id="cur"><option value="HTG">HTG (Gourde)</option><option value="USD">USD (Dollar)</option></select></label>
+<label><span data-i="rate"></span><input type="number" id="rate" min="0" step="0.01" inputmode="decimal"></label>
+<label id="fxl"><span data-i="fx"></span><input type="number" id="fx" min="0" step="0.01" inputmode="decimal"></label></div>
+<button class="main" id="exp" data-i="csv"></button><button id="out" data-i="signout"></button></section>
+<nav><button data-t="dash" data-i="dash" class="on"></button><button data-t="add" data-i="add"></button><button data-t="hist" data-i="hist"></button><button data-t="pay" data-i="pay"></button><button data-t="rep" data-i="rep"></button><button data-t="set" data-i="set"></button></nav>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const T={fr:{pay:"Paie",amount:"Montant reçu",earned:"Total gagné",paid:"Total reçu",due:"Reste à me payer",addpay:"Enregistrer le paiement",title:"Pointage des heures",mail:"E-mail",pw:"Mot de passe",signin:"Se connecter",today:"Aujourd’hui",days:"Jours travaillés ce mois",week:"Cette semaine",month:"Ce mois",conv:"Conversion en gourdes",last7:"7 derniers jours",start:"Début",end:"Fin",save:"Enregistrer",cancel:"Annuler",byweek:"Total par semaine",bymonth:"Total par mois",cur:"Devise",rate:"Taux par heure",fx:"Taux du dollar (gourdes pour 1 USD)",csv:"Télécharger en CSV",signout:"Se déconnecter",dash:"Accueil",add:"Pointer",hist:"Historique",rep:"Rapports",set:"Réglages",go:"Commencer le travail",stop:"Terminer (commencé à ",ok:"Enregistré.",fail:"Échec. Vérifiez la connexion.",bad:"Saisissez la date, le début et la fin.",login:"E-mail ou mot de passe incorrect.",edit:"Modifier",del:"Supprimer",sure:"Confirmer ?",nofx:"Ajoutez le taux du dollar dans Réglages."},
+en:{pay:"Payments",amount:"Amount received",earned:"Total earned",paid:"Total received",due:"Still owed to me",addpay:"Save payment",title:"Time tracking",mail:"Email",pw:"Password",signin:"Sign in",today:"Today",days:"Days worked this month",week:"This week",month:"This month",conv:"Value in gourdes",last7:"Last 7 days",start:"Start",end:"End",save:"Save",cancel:"Cancel",byweek:"Weekly totals",bymonth:"Monthly totals",cur:"Currency",rate:"Hourly rate",fx:"Dollar rate (gourdes per 1 USD)",csv:"Download CSV",signout:"Sign out",dash:"Dashboard",add:"Clock",hist:"History",rep:"Reports",set:"Settings",go:"Start work",stop:"Stop (started at ",ok:"Saved.",fail:"Failed. Check your connection.",bad:"Enter date, start and end.",login:"Wrong email or password.",edit:"Edit",del:"Delete",sure:"Confirm?",nofx:"Add the dollar rate in Settings."}};
+const sb=supabase.createClient("https://vdlmvlsrxtpedfbzitfh.supabase.co","sb_publishable_jFSwymjH5GNyYikF9Ah5eA_5aPpUema");
+const $=i=>document.getElementById(i),all=q=>document.querySelectorAll(q),p=n=>String(n).padStart(2,"0");
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){return null}};
+let lang=store("lang")||"fr",rows=[],rate=0,fx=0,cur="HTG",editing=null,pays=[];
+const t=k=>T[lang][k];
+const iso=d=>d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+const hm=d=>p(d.getHours())+":"+p(d.getMinutes());
+const mins=r=>{const f=x=>+x.slice(0,2)*60+ +x.slice(3,5);return(f(r.end)-f(r.start)+1440)%1440};
+const fmt=m=>Math.floor(m/60)+"h"+p(m%60);
+const monday=s=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)};
+const money=(n,c)=>n===null?"?":n.toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2})+" "+c;
+const convert=(n,a,b)=>a===b||!n?n:!fx?null:a==="USD"?n*fx:n/fx;
+const pay=r=>convert(mins(r)*(+r.rate||rate)/60,r.cur||cur,cur);
+const sum=list=>{let m=0,g=0;list.forEach(r=>{m+=mins(r);const v=pay(r);g=g===null||v===null?null:g+v});return{m,g}};
+const el=(tag,text,cls)=>{const x=document.createElement(tag);x.textContent=text||"";if(cls)x.className=cls;return x};
+const say=k=>$("msg").textContent=k?t(k):"";
+const tab=n=>{all("nav button").forEach(b=>b.className=b.dataset.t===n?"on":"");all("section").forEach(s=>s.hidden=s.id!=="t-"+n);say();scrollTo(0,0)};
+function clockLabel(){const c=store("clock");$("clock").textContent=c?t("stop")+c.slice(11)+")":t("go")}
+function group(box,key){const g={};rows.forEach(r=>(g[key(r)]=g[key(r)]||[]).push(r));
+ $(box).replaceChildren(...Object.keys(g).sort().reverse().map(k=>{const s=sum(g[k]),row=el("div","","row");row.append(el("span",k),el("strong",fmt(s.m)+" · "+money(s.g,cur)));return row}))}
+function render(){
+ document.documentElement.lang=lang;all("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));clockLabel();
+ const now=iso(new Date()),month=now.slice(0,7),W=sum(rows.filter(r=>monday(r.date)===monday(now))),M=sum(rows.filter(r=>r.date.startsWith(month)));
+ $("td").textContent=fmt(sum(rows.filter(r=>r.date===now)).m);
+ $("days").textContent=new Set(rows.filter(r=>r.date.startsWith(month)).map(r=>r.date)).size;
+ $("wh").textContent=fmt(W.m);$("wp").textContent=money(W.g,cur);$("mh").textContent=fmt(M.m);$("mp").textContent=money(M.g,cur);
+ $("conv").hidden=$("fxl").hidden=cur!=="USD";
+ $("cw").textContent=fx?t("week")+": "+money(convert(W.g,"USD","HTG"),"HTG"):t("nofx");
+ $("cm").textContent=fx?t("month")+": "+money(convert(M.g,"USD","HTG"),"HTG"):"";
+ const last=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return iso(d)}),h=last.map(k=>sum(rows.filter(r=>r.date===k)).m),top=Math.max(1,...h);
+ $("chart").replaceChildren(...last.map((k,i)=>{const row=el("div","","day"),bar=el("div","","bar");bar.style.width=h[i]/top*100+"%";row.append(el("span",k.slice(8)+"/"+k.slice(5,7)),bar,el("span",fmt(h[i])));return row}));
+ $("list").replaceChildren(...rows.map(r=>{const row=el("div","","row"),ed=el("button",t("edit")),del=el("button",t("del")),btns=el("div");
+  ed.onclick=()=>{editing=r.id;$("d").value=r.date;$("s").value=r.start;$("e").value=r.end;$("n").value=r.note||"";$("cancel").hidden=false;tab("add")};
+  let sure=false;del.onclick=async()=>{if(!sure){sure=true;del.textContent=t("sure");return}const x=await sb.from("lè").delete().eq("id",r.id);x.error?say("fail"):load()};
+  btns.append(ed,del);row.append(el("span",r.date+"  "+r.start+" - "+r.end+(r.note?"  "+r.note:"")),el("strong",fmt(mins(r))+" · "+money(pay(r),cur)),btns);return row}));
+ const E=sum(rows).g,P=pays.reduce((a,x)=>{const v=convert(+x.amount,x.cur,cur);return a===null||v===null?null:a+v},0),D=E===null||P===null?null:E-P;
+ $("earned").textContent=money(E,cur);$("paid").textContent=money(P,cur);$("due").textContent=$("due2").textContent=money(D,cur);
+ $("plist").replaceChildren(...pays.map(x=>{const row=el("div","","row"),del=el("button",t("del"));let sure=false;
+  del.onclick=async()=>{if(!sure){sure=true;del.textContent=t("sure");return}const r=await sb.from("peman").delete().eq("id",x.id);r.error?say("fail"):load()};
+  row.append(el("span",x.date+(x.note?"  "+x.note:"")),el("strong",money(+x.amount,x.cur)),del);return row}));
+ group("weeks",r=>monday(r.date));group("months",r=>r.date.slice(0,7));
+}
+function reset(){editing=null;$("s").value=$("e").value=$("n").value="";$("d").value=iso(new Date());$("cancel").hidden=true}
+async function load(){
+ const a=await sb.from("lè").select("*").order("date",{ascending:false}).order("start",{ascending:false}).limit(1000);
+ const c=await sb.from("conf").select("rate").maybeSingle(),u=await sb.auth.getUser();
+ if(a.error||c.error||u.error){say("fail");return}
+ const m=u.data.user.user_metadata||{};cur=m.cur||"HTG";fx=+m.fx||0;rate=+(c.data&&c.data.rate)||0;rows=a.data;
+ const q=await sb.from("peman").select("*").order("date",{ascending:false}).limit(1000);pays=q.data||[];if(q.error)say("fail");
+ $("pc").value=cur;if(!$("pd").value)$("pd").value=iso(new Date());
+ $("cur").value=cur;$("fx").value=fx||"";$("rate").value=rate||"";render()}
+$("save").onclick=async()=>{
+ const v={date:$("d").value,start:$("s").value,end:$("e").value,note:$("n").value};
+ if(!v.date||!v.start||!v.end||v.start===v.end){say("bad");return}
+ $("save").disabled=true;
+ const x=editing?await sb.from("lè").update(v).eq("id",editing):await sb.from("lè").insert({...v,rate,cur});
+ $("save").disabled=false;if(x.error){say("fail");return}reset();await load();say("ok")};
+$("cancel").onclick=reset;
+$("ps").onclick=async()=>{const v={date:$("pd").value,amount:+$("pa").value,cur:$("pc").value,note:$("pn").value};
+ if(!v.date||!(v.amount>0)){say("fail");return}
+ $("ps").disabled=true;const x=await sb.from("peman").insert(v);$("ps").disabled=false;
+ if(x.error){say("fail");return}$("pa").value=$("pn").value="";await load();say("ok")};
+$("clock").onclick=()=>{const n=new Date(),c=store("clock");if(!c){reset();store("clock",iso(n)+" "+hm(n))}else{reset();$("d").value=c.slice(0,10);$("s").value=c.slice(11);$("e").value=hm(n);store("clock",null);$("save").onclick()}clockLabel()};
+$("rate").onchange=async()=>{rate=+$("rate").value||0;const u=await sb.auth.getUser();const x=await sb.from("conf").upsert({user_id:u.data.user.id,rate});render();say(x.error?"fail":"ok")};
+$("cur").onchange=$("fx").onchange=async()=>{cur=$("cur").value;fx=+$("fx").value||0;render();const x=await sb.auth.updateUser({data:{cur,fx}});say(x.error?"fail":"ok")};
+$("lang").value=lang;$("lang").onchange=()=>{lang=$("lang").value;store("lang",lang);say();render()};
+$("exp").onclick=()=>{const csv="date,start,end,hours,amount,currency,note\n"+rows.map(r=>[r.date,r.start,r.end,(mins(r)/60).toFixed(2),pay(r)===null?"":pay(r).toFixed(2),cur,'"'+(r.note||"").replace(/"/g,'""')+'"'].join()).join("\n");
+ const a=el("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="pointage.csv";a.click()};
+all("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function show(on){$("login").hidden=on;$("app").hidden=!on;if(on)load()}
+$("in").onclick=async()=>{const x=await sb.auth.signInWithPassword({email:$("mail").value,password:$("pw").value});if(x.error)$("lm").textContent=t("login");else show(true)};
+$("out").onclick=async()=>{await sb.auth.signOut();location.reload()};
+reset();render();sb.auth.getSession().then(x=>show(!!x.data.session));
+</script></body></html>
